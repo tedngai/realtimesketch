@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>RealTimeSketch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="status-cluster">
+      <span id="connection-status" title="Disconnected"></span>
+      <span id="timing"></span>
+      <span id="seed-display"></span>
+    </div>
+
+    <div id="style-rail">
+      <button class="style-btn active" data-style="realistic">Realistic</button>
+      <button class="style-btn" data-style="anime">Anime</button>
+      <button class="style-btn" data-style="comic">Comic</button>
+    </div>
+
+    <div id="ratio-rail">
+      <button class="ratio-btn active" data-ratio="1:1">1:1</button>
+      <button class="ratio-btn" data-ratio="4:5">4:5</button>
+      <button class="ratio-btn" data-ratio="3:4">3:4</button>
+      <button class="ratio-btn" data-ratio="16:9">16:9</button>
+      <button class="ratio-btn" data-ratio="9:16">9:16</button>
+    </div>
+
+    <div id="stage">
+      <div id="stage-inner">
+        <img id="output-image" alt="Generated image">
+        <div id="output-placeholder">Draw something and hit Generate</div>
+        <canvas id="sketch-canvas" touch-action="none"></canvas>
+      </div>
+    </div>
+
+    <div id="tool-rail">
+      <button class="rail-btn active" data-tool="pen" title="Pen (P)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+      </button>
+      <button class="rail-btn" data-tool="eraser" title="Eraser (E)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+      </button>
+      <div class="rail-sep"></div>
+      <button class="rail-btn" id="undo-btn" title="Undo (Ctrl+Z)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button class="rail-btn rail-btn-accent" id="generate-btn" title="Generate">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/></svg>
+      </button>
+      <div class="rail-sep"></div>
+      <button class="rail-btn" id="menu-toggle" title="More">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      </button>
+    </div>
+
+    <div id="secondary-drawer">
+      <div class="drawer-section">
+        <span class="drawer-label">Brush Size</span>
+        <div class="drawer-row">
+          <input type="range" id="size-slider" min="1" max="50" value="8">
+          <span id="size-value">8</span>
+        </div>
+      </div>
+      <div class="drawer-section">
+        <label class="drawer-toggle">
+          <input type="checkbox" id="auto-checkbox" checked>
+          <span>Auto Generate</span>
+        </label>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-row">
+          <span class="drawer-label">Seed</span>
+          <input type="number" id="seed-input" placeholder="random">
+        </div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-row">
+          <button class="drawer-btn" id="clear-btn">Clear</button>
+          <button class="drawer-btn" id="download-btn" disabled>Save</button>
+        </div>
+      </div>
+      <div class="drawer-section">
+        <span class="drawer-label">History</span>
+        <div id="history-strip"></div>
+      </div>
+    </div>
+
+    <div id="drawer-backdrop"></div>
+  </div>
+
+  <script src="canvas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

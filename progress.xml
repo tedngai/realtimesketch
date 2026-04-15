@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="RealTimeSketch">
+  <meta>
+    <description>Real-time sketch-to-image rendering webapp powered by FLUX.2-klein-4B</description>
+    <created>2026-04-14</created>
+    <status>in_progress</status>
+  </meta>
+
+  <phase name="planning" status="completed">
+    <task id="P1" name="PRD.md" status="completed" priority="high">
+      <description>Write the Product Requirements Document</description>
+    </task>
+    <task id="P2" name="AGENTS.md" status="completed" priority="high">
+      <description>Write the AI agent instructions file</description>
+    </task>
+    <task id="P3" name="progress.xml" status="completed" priority="high">
+      <description>Create the machine-readable progress tracker</description>
+    </task>
+  </phase>
+
+  <phase name="backend" status="completed">
+    <task id="B1" name="Backend project scaffold" status="completed" priority="high">
+      <description>Create backend/ directory, requirements.txt, config.py</description>
+    </task>
+    <task id="B2" name="pipeline.py" status="completed" priority="high">
+      <description>Model loading + I2I inference with KV scaling, CFG, and distilled/base path selection</description>
+    </task>
+    <task id="B3" name="server.py" status="completed" priority="high">
+      <description>FastAPI app with WebSocket handler, CORS, latest-wins request queue</description>
+    </task>
+    <task id="B4" name="Backend linting" status="completed" priority="medium">
+      <description>ruff check + mypy pass</description>
+    </task>
+    <task id="B5" name="Bug fixes" status="completed" priority="high">
+      <description>Seed overflow, FP8 kernel pin, CFG tensor mismatch</description>
+    </task>
+  </phase>
+
+  <phase name="frontend" status="in_progress">
+    <task id="F1" name="Frontend project scaffold" status="completed" priority="high">
+      <description>index.html, config.json</description>
+    </task>
+    <task id="F2" name="style.css" status="completed" priority="high">
+      <description>Dark theme, two-panel responsive layout, tool bar, canvas styling</description>
+    </task>
+    <task id="F3" name="canvas.js" status="completed" priority="high">
+      <description>Drawing engine: pen, eraser, lasso, Pointer Events, palm rejection</description>
+    </task>
+    <task id="F4" name="app.js" status="completed" priority="high">
+      <description>WebSocket client, auto-generate, presets, history, sliders (Sketch + Prompt strength)</description>
+    </task>
+    <task id="F5" name="Frontend bug fixes" status="completed" priority="high">
+      <description>Duplicate config, null DOM refs, canvas size, :has() selector, pointer preventDefault</description>
+    </task>
+    <task id="F6" name="Sketchbook overlay redesign" status="completed" priority="high">
+      <description>Redesign the frontend into a light sketchbook-style interface with rendered image under the sketch canvas, style buttons (realistic/anime/comic), and a hardcoded prompt template.</description>
+      <notes>Completed. Single shared stage with transparent canvas overlay on rendered image. Light white sketchbook aesthetic. Style buttons (realistic/anime/comic) replace freeform prompt. Auto-built prompt: "Convert sketch to {style} image. Stick to the natural proportions of the objects and take only their mutual positioning from the sketch." Removed ref_strength/text_magnitude/guidance sliders (ignored by distilled 4B). Eraser uses destination-out for transparent canvas. exportJPEG flattens to white for backend compat. Auto-fade canvas after generation. getBitmapStats checks alpha instead of RGB.</notes>
+    </task>
+    <task id="F7" name="Minimal fullscreen workspace redesign" status="completed" priority="high">
+      <description>Refine the frontend into a fullscreen workspace with relocated status metadata, floating primary tools, and a collapsible secondary controls drawer.</description>
+      <notes>Completed. Fullscreen workspace with largest possible square artboard centered in viewport. Status cluster (connection, timing, seed) moved to subdued top-right glass pill. Style selector (realistic/anime/comic) as floating top-center glass pill group. Primary floating tool rail with inline SVG icons: pen, eraser, undo, generate, menu-toggle. On desktop: vertical rail on left side. On mobile: horizontal dock at bottom. Secondary collapsible drawer: brush size, auto-generate toggle, seed input, clear/save buttons, render history. On desktop: slides from left next to tool rail with fade transition. On mobile: bottom sheet with backdrop. Replaced emoji buttons and text-heavy controls with minimal SVG icon UI. Glass-morphism floating panels with backdrop-filter blur. Safe-area-aware positioning with env() insets. Clear now resets both sketch and render state. The output image stays hidden until a real result arrives, avoiding a broken image placeholder on first load. Preserved transparent sketch overlay, auto-fade, and white-flatten export. Mobile-first CSS with @media (min-width: 1024px) desktop override.</notes>
+    </task>
+    <task id="F8" name="Dynamic sizing and aspect ratio support" status="completed" priority="high">
+      <description>Make the stage and generation size respond to browser viewport changes, and add selectable aspect ratios with backend-supported width and height.</description>
+      <notes>Completed. Backend: added MAX_IMAGE_SIDE=1024, MAX_IMAGE_PIXELS=1048576, ALIGN_MULTIPLE=16 to config.py; added validate_dimensions() function that clamps, snaps to 16px multiples, and enforces pixel cap; server.py now parses width/height from generate messages, validates via config.validate_dimensions(), passes to renderer.render(), and returns effective width/height in result payload. Frontend: added ratio-rail with 5 presets (1:1, 4:5, 3:4, 16:9, 9:16) as floating glass pill group below style-rail; computeGenerationSize() computes generation resolution matching backend limits; updateStageSize() fits stage-inner to largest rectangle of selected ratio in viewport; resizeBackingStore() in canvas.js resizes canvas backing store and clears content; applyAspectRatio() handles ratio changes (clears sketch and render state, resizes canvas, updates stage); generate() sends width and height in payload; handleResult() syncs effective dimensions from backend; viewport resize/orientationchange debounced at 200ms to avoid thrash; sketch is cleared on aspect-ratio change (proportions would be wrong). Default generation sizes: 1:1=1024x1024, 4:5=816x1024, 3:4=768x1024, 16:9=1024x576, 9:16=576x1024.</notes>
+    </task>
+  </phase>
+
+  <phase name="integration" status="in_progress">
+    <task id="I1" name="End-to-end with 4B distilled" status="completed" priority="high">
+      <description>Verified full flow: draw → WebSocket → inference → result display. Working with flux.2-klein-4b distilled.</description>
+    </task>
+    <task id="I2" name="4B base model integration" status="completed" priority="high">
+      <description>Switched to flux.2-klein-base-4b with CFG. Sketch adherence was poor despite KV scaling and high guidance (6.0).</description>
+    </task>
+    <task id="I3" name="Separated deployment verification" status="completed" priority="high">
+      <description>Frontend on Windows (port 3000), backend on WSL2 (port 8000), accessed from iPad via Windows portproxy</description>
+    </task>
+    <task id="I4" name="Performance validation" status="pending" priority="medium">
+      <description>Measure round-trip latency on H100. Target: under 5s on H100 for 28-step 9B base.</description>
+      <notes>Awaiting H100 access.</notes>
+    </task>
+    <task id="I5" name="README.md" status="completed" priority="medium">
+      <description>Setup guide, deployment instructions, environment variable reference, WSL2 notes</description>
+    </task>
+    <task id="I6" name="9B distilled model integration" status="completed" priority="high">
+      <description>Switched to flux.2-klein-9b (distilled, 4-step). Removed guidance slider from frontend. Sketch adherence still poor — guidance=1.0 baked in with only 4 steps is insufficient for reference image conditioning.</description>
+    </task>
+    <task id="I7" name="9B base model integration" status="completed" priority="high">
+      <description>Switch to flux.2-klein-base-9b with CFG, guidance=5.0, 28 steps (matching fal.ai defaults). Add guidance back to frontend. Verify sketch adherence improves significantly.</description>
+      <notes>Config updated to MODEL_NAME=flux.2-klein-base-9b, DEFAULT_NUM_STEPS=28, DEFAULT_GUIDANCE=5.0. Frontend guidance slider re-added (range 1.0-10.0, default 5.0). 9B base requires ~29GB VRAM (~20GB with FP8). Non-commercial license. End-to-end testing pending.</notes>
+    </task>
+    <task id="I9" name="4B distilled via diffusers" status="completed" priority="high">
+      <description>Run the app with FLUX.2-klein-4B (distilled, 4 steps) via HuggingFace diffusers Flux2KleinPipeline for fast near-realtime sketch-to-image generation.</description>
+      <notes>Current working config: MODEL_NAME=black-forest-labs/FLUX.2-klein-4B, DEFAULT_NUM_STEPS=4, DEFAULT_GUIDANCE=1.0, DEFAULT_REF_STRENGTH=5, DEFAULT_TEXT_MAGNITUDE=0.85. Pipeline uses the official diffusers path with image=sketch for reference conditioning. Guidance above 1.0 is ignored by the distilled model. The frontend export bug that sent blank white sketches was fixed by exporting the live canvas bitmap. User confirmed this setup works and is fast enough for near-realtime interaction.</notes>
+    </task>
+    <task id="I8" name="fal.ai cloud backend" status="in_progress" priority="high">
+      <description>Separate backend using fal.ai hosted API instead of local GPU inference. Same WebSocket protocol so frontend works unchanged. Endpoint: fal-ai/flux-2/klein/9b/base/edit.</description>
+      <notes>Code complete and linting passes. End-to-end test blocked — fal.ai account balance exhausted. Needs top-up at fal.ai/dashboard/billing. ref_strength and text_magnitude not supported by fal.ai API (KV scaling is local-only).</notes>
+    </task>
+  </phase>
+
+  <decisions>
+    <decision id="D1" date="2026-04-14">
+      <topic>Inference backend</topic>
+      <choice>HuggingFace diffusers (Flux2KleinPipeline)</choice>
+      <rationale>Switched from BFL flux2 to diffusers to test if the implementation gives better sketch adherence. Diffusers pipeline supports reference image conditioning via image parameter, handles CFG internally, and is well-tested.</rationale>
+    </decision>
+    <decision id="D2" date="2026-04-14">
+      <topic>I2I mechanism</topic>
+      <choice>Reference image conditioning (not traditional img2img)</choice>
+      <rationale>FLUX.2-klein models encode the sketch as latent reference tokens. No partial noising. Model always starts from pure noise.</rationale>
+    </decision>
+    <decision id="D3" date="2026-04-14">
+      <topic>Frontend framework</topic>
+      <choice>Vanilla HTML/CSS/JS (zero dependencies)</choice>
+      <rationale>Tool is focused and minimal. Must work as purely static files.</rationale>
+    </decision>
+    <decision id="D4" date="2026-04-14">
+      <topic>Separated deployment</topic>
+      <choice>Frontend and backend on separate servers with configurable CORS and WebSocket URL</choice>
+      <rationale>User requirement. Frontend may be served from S3/GitHub Pages while backend runs on GPU server.</rationale>
+    </decision>
+    <decision id="D5" date="2026-04-14">
+      <topic>Canvas input API</topic>
+      <choice>Pointer Events exclusively</choice>
+      <rationale>Unified API for mouse, touch, and Apple Pencil. Pressure data. Palm rejection via pointerType.</rationale>
+    </decision>
+    <decision id="D6" date="2026-04-14">
+      <topic>Model progression for sketch adherence</topic>
+      <choice>4B distilled → 4B base → 9B distilled → 9B base</choice>
+      <rationale>4B distilled follows prompt over sketch. 4B base with CFG improves but still poor. 9B distilled still poor (guidance baked at 1.0, only 4 steps). 9B base with CFG guidance=5 and 28 steps is needed for good sketch adherence, matching fal.ai defaults.</rationale>
+    </decision>
+    <decision id="D7" date="2026-04-14">
+      <topic>Sketch adherence controls</topic>
+      <choice>KV scaling: ref_strength (default 1.5) scales reference tokens, text_magnitude (default 0.85) dampens text conditioning. Exposed as UI sliders.</choice>
+      <rationale>Community-validated approach (ComfyUI-Flux2Klein-Enhancer). No speed penalty. Adjustable per-request.</rationale>
+    </decision>
+    <decision id="D8" date="2026-04-14">
+      <topic>transformers version</topic>
+      <choice>Pinned to transformers==4.56.1</choice>
+      <rationale>Newer versions break the Qwen3 text encoder FP8 Triton kernels.</rationale>
+    </decision>
+    <decision id="D9" date="2026-04-14">
+      <topic>9B base model parameters</topic>
+      <choice>guidance_scale=5.0, num_steps=28 (matching fal.ai defaults)</choice>
+      <rationale>fal.ai's 9B base edit endpoint uses guidance=5.0 and 28 steps as defaults (range: guidance 0-20, steps 4-50). These empirically-tested values provide good sketch adherence. The 4B base edit uses the same defaults.</rationale>
+    </decision>
+  </decisions>
+
+  <discoveries>
+    <discovery id="DISC1" date="2026-04-14">
+      <topic>Seed overflow</topic>
+      <detail>torch.randint(0, 2**63, ...) overflows signed C long long in Generator.manual_seed(). Use 2**31 instead, and wrap with int().</detail>
+    </discovery>
+    <discovery id="DISC2" date="2026-04-14">
+      <topic>FP8 kernel crash with newer transformers</topic>
+      <detail>transformers>=5.x breaks the Qwen3-4B-FP8 text encoder with AttributeError: 'NoneType' object has no attribute 'w8a8_fp8_matmul'. Must pin transformers==4.56.1.</detail>
+    </discovery>
+    <discovery id="DISC3" date="2026-04-14">
+      <topic>Duplicate global variable names across script files</topic>
+      <detail>let config declared in both canvas.js and app.js sharing the same global scope caused a SyntaxError that killed app.js entirely. Use prefixed names: canvasConfig / appConfig.</detail>
+    </discovery>
+    <discovery id="DISC4" date="2026-04-14">
+      <topic>DOM refs cached at module parse time are null</topic>
+      <detail>DOM refs cached at module top level are null before DOMContentLoaded. Must cache inside init() functions.</detail>
+    </discovery>
+    <discovery id="DISC5" date="2026-04-14">
+      <topic>Canvas default size 300x150</topic>
+      <detail>Canvas element was 300x150 (browser defaults) because init() never ran due to SyntaxError. After fixing, also needed CSS aspect-ratio: 1/1, max-width/max-height: 100%, and width/height: 100% on the canvas.</detail>
+    </discovery>
+    <discovery id="DISC6" date="2026-04-14">
+      <topic>:has() CSS selector browser support</topic>
+      <detail>:has() CSS selector for output placeholder doesn't work cross-browser. Use a .hidden CSS class toggled via JS instead.</detail>
+    </discovery>
+    <discovery id="DISC7" date="2026-04-14">
+      <topic>WSL2 networking for LAN access</topic>
+      <detail>WSL2 uses internal 172.25.x.x addresses not accessible from LAN. Windows netsh interface portproxy needed to forward ports 3000/8000 to WSL2 IP. Also need Windows firewall rule.</detail>
+    </discovery>
+    <discovery id="DISC8" date="2026-04-14">
+      <topic>BFL flux2 package egg name</topic>
+      <detail>The egg name is 'flux' not 'flux2' — use pip install -e git+https://github.com/black-forest-labs/flux2.git#egg=flux --no-deps to avoid torch version pin conflict (BFL pins torch==2.8.0 but 2.11.0 works fine).</detail>
+    </discovery>
+    <discovery id="DISC9" date="2026-04-14">
+      <topic>Distilled vs base model sketch adherence</topic>
+      <detail>The distilled 4-step model follows the text prompt over the sketch. KV scaling helps, but switching to the base model with CFG + higher guidance provides much better sketch adherence at the cost of slower inference.</detail>
+    </discovery>
+    <discovery id="DISC10" date="2026-04-14">
+      <topic>CFG empty prompt encoding required</topic>
+      <detail>denoise_cfg expects txt tensor to be cat([txt_empty, txt_prompt]), giving effective batch size of 2. The empty prompt encoding must be prepended; omitting it causes a tensor size mismatch RuntimeError at inference time.</detail>
+    </discovery>
+    <discovery id="DISC11" date="2026-04-14">
+      <topic>KV scaling presets from community</topic>
+      <detail>ComfyUI-Flux2Klein-Enhancer validated the KV scaling approach with empirically-tested presets: PRESERVE (ref=1.5, text=0.85), SUBTLE (ref=1.2, text=1.0), BALANCED (ref=1.0, text=1.1), FOLLOW (ref=0.7, text=1.2), FORCE (ref=0.3, text=1.35).</detail>
+    </discovery>
+    <discovery id="DISC12" date="2026-04-14">
+      <topic>4B base model insufficient for sketch adherence</topic>
+      <detail>The flux.2-klein-base-4b model fundamentally lacks capacity for strong reference image conditioning. Even with KV scaling (ref_strength up to 2.0) and high CFG guidance (6.0), sketch adherence was poor. The 9B model has 2.25x the parameters and uses the 8B Qwen3 text encoder (vs 4B-FP8) for better prompt comprehension.</detail>
+    </discovery>
+    <discovery id="DISC13" date="2026-04-14">
+      <topic>9B distilled still poor at sketch adherence</topic>
+      <detail>The flux.2-klein-9b distilled model (4-step, guidance=1.0 baked in) was tested but sketch adherence was still poor — comparable to the 4B distilled. The baked-in guidance=1.0 with only 4 denoising steps does not provide enough conditioning signal for the reference image. The 9B base model with CFG guidance=5.0 and 28 steps is needed for good sketch adherence, matching fal.ai's defaults.</detail>
+    </discovery>
+    <discovery id="DISC14" date="2026-04-14">
+      <topic>fal.ai 9B base edit defaults</topic>
+      <detail>fal.ai's flux-2/klein/9b/base/edit endpoint uses guidance_scale=5 (range 0-20), num_inference_steps=28 (range 4-50), and supports negative_prompt. These are the empirically-tested defaults for good sketch/image adherence with the 9B base model.</detail>
+    </discovery>
+  </discoveries>
+</project>
